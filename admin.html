@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Restaurant Admin</title>
+  <link rel="stylesheet" href="admin.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-circle">🍽️</div>
+      <div class="logo-text">
+        <span class="logo-title">Restaurant</span>
+        <span class="logo-sub">Admin Panel</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-menu">
+      <button class="menu-item active" data-section="orders">
+        <span>Orders</span>
+      </button>
+      <button class="menu-item" data-section="restaurant">
+        <span>Restaurant</span>
+      </button>
+      <button class="menu-item" data-section="payment">
+        <span>Payment</span>
+      </button>
+      <button class="menu-item" data-section="customers">
+        <span>Customer</span>
+      </button>
+      <button class="menu-item" data-section="delivery">
+        <span>Delivery</span>
+      </button>
+      <button class="menu-item" data-section="employees">
+        <span>Employee</span>
+      </button>
+      <button class="menu-item" data-section="stats">
+        <span>Financial Stats</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="footer-label">Logged in as</span>
+      <span class="footer-user">Admin</span>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <!-- Top bar -->
+    <header class="top-bar">
+      <div class="top-title">
+        <h1 id="pageTitle">Orders</h1>
+        <span class="top-subtitle">Quản trị nhà hàng – Admin Panel</span>
+      </div>
+      <div class="top-actions">
+        <button id="btnRefreshCurrent" class="btn secondary icon-btn">
+          ⟳ <span>Làm mới</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dash mini stats (hiển thị luôn phía trên) -->
+    <section class="mini-stats-row">
+      <div class="mini-card" id="statTodayOrders">
+        <div class="mini-label">Đơn hôm nay</div>
+        <div class="mini-value">-</div>
+      </div>
+      <div class="mini-card" id="statTodayRevenue">
+        <div class="mini-label">Doanh thu hôm nay</div>
+        <div class="mini-value">-</div>
+      </div>
+      <div class="mini-card" id="statPendingOrders">
+        <div class="mini-label">Đơn đang xử lý</div>
+        <div class="mini-value">-</div>
+      </div>
+      <div class="mini-card" id="statActiveCustomers">
+        <div class="mini-label">Khách đang hoạt động</div>
+        <div class="mini-value">-</div>
+      </div>
+    </section>
+
+    <!-- ==================== ORDERS SECTION ==================== -->
+    <section class="section active" id="section-orders">
+      <div class="section-header">
+        <h2>Orders</h2>
+        <div class="section-tools">
+          <select id="orderStatusFilter">
+            <option value="">Tất cả trạng thái</option>
+            <option value="PENDING">PENDING</option>
+            <option value="CONFIRMED">CONFIRMED</option>
+            <option value="DELIVERING">DELIVERING</option>
+            <option value="COMPLETED">COMPLETED</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+          <button id="btnReloadOrders" class="btn primary">Tải đơn</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <table class="table" id="ordersTable">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Khách hàng</th>
+            <th>Nhà hàng</th>
+            <th>Tổng tiền</th>
+            <th>Trạng thái</th>
+            <th>Thanh toán</th>
+            <th>Thời gian tạo</th>
+            <th>Hành động</th>
+          </tr>
+          </thead>
+          <tbody>
+          <!-- JS render -->
+          </tbody>
+        </table>
+        <div class="empty-state" id="ordersEmpty">Chưa có đơn hàng nào.</div>
+      </div>
+    </section>
+
+    <!-- ==================== RESTAURANT SECTION (MÓN ĂN) ==================== -->
+    <section class="section" id="section-restaurant">
+      <div class="section-header">
+        <h2>Quản lý món ăn (Restaurant)</h2>
+        <div class="section-tools">
+          <div class="inline-group">
+            <label for="restaurantSelect">Nhà hàng:</label>
+            <select id="restaurantSelect">
+              <option value="">-- Chọn nhà hàng --</option>
+            </select>
+            <button id="btnLoadDishes" class="btn secondary">Tải menu</button>
+          </div>
+          <button id="btnOpenAddDish" class="btn primary">+ Thêm món</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <table class="table" id="dishTable">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tên món</th>
+            <th>Mô tả</th>
+            <th>Giá</th>
+            <th>Ảnh</th>
+            <th>Hành động</th>
+          </tr>
+          </thead>
+          <tbody><!-- render --></tbody>
+        </table>
+        <div class="empty-state" id="dishEmpty">Chưa có món cho nhà hàng này.</div>
+      </div>
+    </section>
+
+    <!-- ==================== PAYMENT SECTION ==================== -->
+    <section class="section" id="section-payment">
+      <div class="section-header">
+        <h2>Payment</h2>
+        <div class="section-tools">
+          <select id="paymentStatusFilter">
+            <option value="">Tất cả trạng thái</option>
+            <option value="PENDING">PENDING</option>
+            <option value="SUCCESS">SUCCESS</option>
+            <option value="FAILED">FAILED</option>
+          </select>
+          <button id="btnReloadPayments" class="btn primary">Tải giao dịch</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <table class="table" id="paymentTable">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Order</th>
+            <th>Số tiền</th>
+            <th>Phương thức</th>
+            <th>Trạng thái</th>
+            <th>Mã giao dịch</th>
+            <th>Thời gian</th>
+          </tr>
+          </thead>
+          <tbody><!-- render --></tbody>
+        </table>
+        <div class="empty-state" id="paymentEmpty">Chưa có giao dịch nào.</div>
+      </div>
+    </section>
+
+    <!-- ==================== CUSTOMERS SECTION ==================== -->
+    <section class="section" id="section-customers">
+      <div class="section-header">
+        <h2>Customer</h2>
+        <div class="section-tools">
+          <input id="customerSearch" placeholder="Tìm theo tên / email..." />
+          <button id="btnReloadCustomers" class="btn primary">Tải khách</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <table class="table" id="customerTable">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tên</th>
+            <th>Email</th>
+            <th>SĐT</th>
+            <th>Số đơn</th>
+          </tr>
+          </thead>
+          <tbody><!-- render --></tbody>
+        </table>
+        <div class="empty-state" id="customerEmpty">Chưa có khách hàng.</div>
+      </div>
+    </section>
+
+    <!-- ==================== DELIVERY SECTION ==================== -->
+    <section class="section" id="section-delivery">
+      <div class="section-header">
+        <h2>Delivery</h2>
+        <div class="section-tools">
+          <select id="deliveryStatusFilter">
+            <option value="">Tất cả trạng thái</option>
+            <option value="ASSIGNED">ASSIGNED</option>
+            <option value="PICKED_UP">PICKED_UP</option>
+            <option value="DELIVERING">DELIVERING</option>
+            <option value="DELIVERED">DELIVERED</option>
+          </select>
+          <button id="btnReloadDeliveries" class="btn primary">Tải giao hàng</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <table class="table" id="deliveryTable">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Order</th>
+            <th>Địa chỉ</th>
+            <th>Tài xế</th>
+            <th>Trạng thái</th>
+            <th>Ước tính</th>
+            <th>Hành động</th>
+          </tr>
+          </thead>
+          <tbody><!-- render --></tbody>
+        </table>
+        <div class="empty-state" id="deliveryEmpty">Chưa có đơn giao hàng.</div>
+      </div>
+    </section>
+
+    <!-- ==================== EMPLOYEES SECTION ==================== -->
+    <section class="section" id="section-employees">
+      <div class="section-header">
+        <h2>Employee</h2>
+        <div class="section-tools">
+          <button id="btnOpenAddEmployee" class="btn primary">+ Thêm nhân viên</button>
+          <button id="btnReloadEmployees" class="btn secondary">Tải nhân viên</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <table class="table" id="employeeTable">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tên</th>
+            <th>Vai trò</th>
+            <th>SĐT</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+          </tr>
+          </thead>
+          <tbody><!-- render --></tbody>
+        </table>
+        <div class="empty-state" id="employeeEmpty">Chưa có nhân viên.</div>
+      </div>
+    </section>
+
+    <!-- ==================== FINANCIAL STATS SECTION ==================== -->
+    <section class="section" id="section-stats">
+      <div class="section-header">
+        <h2>Financial Stats</h2>
+        <div class="section-tools">
+          <button id="btnReloadStats" class="btn primary">Làm mới thống kê</button>
+        </div>
+      </div>
+
+      <div class="card stats-grid" id="statsContainer">
+        <!-- JS render cards thống kê -->
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ========== MODALS ========== -->
+
+<!-- Modal Món ăn -->
+<div id="dishModal" class="modal hidden">
+  <div class="modal-overlay"></div>
+  <div class="modal-content">
+    <h2 id="dishModalTitle">Thêm món</h2>
+    <form id="dishForm">
+      <input type="hidden" id="dishId" />
+
+      <div class="form-group">
+        <label for="dishName">Tên món</label>
+        <input id="dishName" required />
+      </div>
+      <div class="form-group">
+        <label for="dishDescription">Mô tả</label>
+        <textarea id="dishDescription"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="dishPrice">Giá (VND)</label>
+        <input id="dishPrice" type="number" min="0" step="1000" required />
+      </div>
+      <div class="form-group">
+        <label for="dishImageUrl">Link ảnh</label>
+        <input id="dishImageUrl" type="url" placeholder="https://..." />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" id="btnCancelDish">Hủy</button>
+        <button type="submit" class="btn primary">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Nhân viên -->
+<div id="employeeModal" class="modal hidden">
+  <div class="modal-overlay"></div>
+  <div class="modal-content">
+    <h2 id="employeeModalTitle">Thêm nhân viên</h2>
+    <form id="employeeForm">
+      <input type="hidden" id="employeeId" />
+
+      <div class="form-group">
+        <label for="employeeName">Tên nhân viên</label>
+        <input id="employeeName" required />
+      </div>
+      <div class="form-group">
+        <label for="employeeRole">Vai trò</label>
+        <input id="employeeRole" required />
+      </div>
+      <div class="form-group">
+        <label for="employeePhone">SĐT</label>
+        <input id="employeePhone" />
+      </div>
+      <div class="form-group">
+        <label for="employeeStatus">Trạng thái</label>
+        <select id="employeeStatus">
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="INACTIVE">INACTIVE</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" id="btnCancelEmployee">Hủy</button>
+        <button type="submit" class="btn primary">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
